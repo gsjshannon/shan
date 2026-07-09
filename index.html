@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CYS - Sci Tech (Intro)</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#ffd9ec,#fff0f8,#ffe3ef);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+overflow-x:hidden;
+}
+
+.container{
+width:850px;
+max-width:95%;
+background:white;
+border-radius:30px;
+padding:35px;
+box-shadow:0 15px 40px rgba(255,130,180,.25);
+text-align:center;
+}
+
+h1{
+color:#ff4f98;
+font-size:38px;
+margin-bottom:5px;
+}
+
+.subtitle{
+color:#777;
+margin-bottom:20px;
+line-height:1.6;
+}
+
+.characters{
+font-size:48px;
+margin-bottom:15px;
+animation:float 2.5s ease-in-out infinite;
+}
+
+@keyframes float{
+50%{transform:translateY(-8px);}
+}
+
+.question{
+font-size:24px;
+font-weight:bold;
+margin:20px 0;
+color:#444;
+}
+
+.option{
+width:100%;
+padding:15px;
+margin:10px 0;
+border:none;
+border-radius:16px;
+background:#ffe2ef;
+cursor:pointer;
+font-size:17px;
+transition:.25s;
+}
+
+.option:hover{
+background:#ffb8d9;
+transform:scale(1.02);
+}
+
+.correct{
+background:#bdf6c8 !important;
+}
+
+.wrong{
+background:#ffc7c7 !important;
+}
+
+#nextBtn{
+display:none;
+margin-top:20px;
+padding:14px 35px;
+border:none;
+border-radius:30px;
+background:#ff5ca8;
+color:white;
+font-size:18px;
+cursor:pointer;
+}
+
+#attempts{
+margin-bottom:15px;
+color:#777;
+font-weight:bold;
+}
+
+.confetti{
+position:fixed;
+width:10px;
+height:10px;
+top:-10px;
+animation:fall linear forwards;
+}
+
+@keyframes fall{
+to{
+transform:translateY(110vh) rotate(720deg);
+opacity:0;
+}
+}
+
+a{
+color:#ff4f98;
+font-weight:bold;
+text-decoration:none;
+}
+
+a:hover{
+text-decoration:underline;
+}
+
+.footer{
+margin-top:25px;
+color:#999;
+font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="characters">
+🎀🌸🩷🍓🐰🧸🍵🌷
+</div>
+
+<h1>CYS - Sci Tech (Intro)</h1>
+
+<div class="subtitle">
+💖 Answer all <b>6 questions</b> correctly to win a <b>FREE MATCHA!</b><br>
+You only have <b>2 attempts</b>. Good luck! 🌸
+</div>
+
+<div id="attempts">
+Attempts Left: <b>2</b>
+</div>
+
+<div id="quiz"></div>
+
+<button id="nextBtn">Next ➜</button>
+
+<div class="footer">
+Made with 💕
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+q:"1. What's my nickname?",
+options:["Anne","Shan","Trisha","Trix"],
+answer:"Shan"
+},
+
+{
+q:"2. What year was I born?",
+options:["2001","2002","2003","2004"],
+answer:"2003"
+},
+
+{
+q:"3. Which country haven't I visited?",
+options:["China","Thailand","Vietnam","Indonesia"],
+answer:"Indonesia"
+},
+
+{
+q:"4. Who is my favorite Pororo character?",
+options:["Pororo","Petty","Loopy","Crong"],
+answer:"Loopy"
+},
+
+{
+q:"5. Which university gave me a pre-admission + invitation for my Master's?",
+options:[
+"Tsinghua University",
+"Harvard University",
+"National University of Singapore",
+"Oxford University"
+],
+answer:"Tsinghua University"
+},
+
+{
+q:"6. What's my favorite song currently?",
+options:[
+"Golden Hour",
+"About You - The 1975",
+"Die With A Smile",
+"Lovers Rock"
+],
+answer:"About You - The 1975"
+}
+
+];
+
+let current = 0;
+let score = 0;
+let attempts = 2;
+
+const quiz = document.getElementById("quiz");
+const nextBtn = document.getElementById("nextBtn");
+
+function loadQuestion(){
+
+nextBtn.style.display="none";
+
+const q = questions[current];
+
+let html = `
+<div class="question">${q.q}</div>
+`;
+
+q.options.forEach(option=>{
+
+html += `
+<button class="option">${option}</button>
+`;
+
+});
+
+quiz.innerHTML = html;
+
+document.querySelectorAll(".option").forEach(btn=>{
+
+btn.onclick=()=>{
+
+document.querySelectorAll(".option").forEach(b=>b.disabled=true);
+
+if(btn.innerText===q.answer){
+
+btn.classList.add("correct");
+score++;
+
+}else{
+
+btn.classList.add("wrong");
+
+document.querySelectorAll(".option").forEach(b=>{
+
+if(b.innerText===q.answer){
+
+b.classList.add("correct");
+
+}
+
+});
+
+}
+
+nextBtn.style.display="inline-block";
+
+};
+
+});
+
+}
+
+nextBtn.onclick=()=>{
+
+current++;
+
+if(current<questions.length){
+
+loadQuestion();
+
+}else{
+
+finishQuiz();
+
+}
+
+};
+
+function finishQuiz(){
+
+if(score===questions.length){
+
+celebrate();
+
+quiz.innerHTML=`
+
+<h1>🎉 Congratulations! 🎉</h1>
+
+<h2 style="margin-top:15px;color:#ff4f98;">
+🍵 YOU WON A FREE MATCHA! 🍵
+</h2>
+
+<p style="margin-top:20px;font-size:20px;">
+You got a perfect score:
+<b>${score}/6</b>
+</p>
+
+<p style="margin-top:25px;font-size:18px;">
+📸 <b>Screenshot this page</b><br><br>
+
+Send it to my Instagram to claim your FREE Matcha! 💖
+</p>
+
+<p style="margin-top:18px;font-size:20px;">
+<a href="https://www.instagram.com/gsj.shannon" target="_blank">
+@gsj.shannon
+</a>
+</p>
+
+<p style="margin-top:20px;">
+See you there! 🌸🍵
+</p>
+
+`;
+
+nextBtn.style.display="none";
+
+return;
+
+}
+
+attempts--;
+
+if(attempts>0){
+
+document.getElementById("attempts").innerHTML=
+`Attempts Left: <b>${attempts}</b>`;
+
+score=0;
+current=0;
+
+quiz.innerHTML=`
+
+<h2>🥺 Almost!</h2>
+
+<p style="margin-top:15px;">
+You didn't get all 6 correct.
+</p>
+
+<p style="margin-top:10px;">
+Try again! 🌸
+</p>
+
+`;
+
+setTimeout(loadQuestion,2200);
+
+}else{
+
+quiz.innerHTML=`
+
+<h1>😭 Game Over</h1>
+
+<h2 style="margin-top:20px;">
+No more attempts.
+</h2>
+
+<p style="margin-top:20px;">
+Maybe ask Shan nicely for a matcha anyway... 🥺🍵
+</p>
+
+`;
+
+document.getElementById("attempts").innerHTML="Attempts Left: <b>0</b>";
+
+nextBtn.style.display="none";
+
+}
+
+}
+
+function celebrate(){
+
+const colors=[
+"#ff5ca8",
+"#ffd54f",
+"#87e887",
+"#6ec8ff",
+"#ffa7d3",
+"#caa7ff"
+];
+
+for(let i=0;i<220;i++){
+
+let piece=document.createElement("div");
+
+piece.className="confetti";
+
+piece.style.left=Math.random()*100+"vw";
+
+piece.style.background=colors[Math.floor(Math.random()*colors.length)];
+
+piece.style.width=(6+Math.random()*8)+"px";
+piece.style.height=(6+Math.random()*8)+"px";
+
+piece.style.animationDuration=(2+Math.random()*3)+"s";
+
+document.body.appendChild(piece);
+
+setTimeout(()=>{
+piece.remove();
+},5000);
+
+}
+
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
